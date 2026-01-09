@@ -26,3 +26,9 @@ yarn-error.log*
 
 # Netlify
 .netlify
+
+# Security - Never commit tokens or secrets
+*TOKEN*.md
+*SECRET*.md
+*.key
+*.pem
