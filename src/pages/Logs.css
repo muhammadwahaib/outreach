@@ -1,0 +1,80 @@
+.log-lead-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.text-sm {
+  font-size: var(--font-size-sm);
+}
+
+.badge-channel {
+  background: var(--gray-100);
+  color: var(--gray-700);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--gray-200);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.reply-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.reply-yes {
+  background: rgba(5, 150, 105, 0.15);
+  color: var(--success);
+  border: 1px solid rgba(5, 150, 105, 0.2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.reply-no {
+  background: var(--gray-100) !important;
+  color: var(--gray-700) !important;
+  border: 1px solid var(--gray-200) !important;
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-pending {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--warning);
+  border: 1px solid rgba(217, 119, 6, 0.2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-sent {
+  background: rgba(5, 150, 105, 0.15);
+  color: var(--success);
+  border: 1px solid rgba(5, 150, 105, 0.2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-delivered {
+  background: rgba(5, 150, 105, 0.15);
+  color: var(--success);
+  border: 1px solid rgba(5, 150, 105, 0.2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-failed {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--error);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-bounced {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--error);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  font-weight: var(--font-weight-semibold);
+}
+
+

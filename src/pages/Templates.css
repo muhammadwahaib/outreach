@@ -1,0 +1,15 @@
+.template-subject {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.template-preview {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+

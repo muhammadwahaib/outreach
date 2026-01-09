@@ -1,0 +1,72 @@
+name: Build and Deploy to Netlify
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: outreach_react/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./outreach_react
+        run: npm ci
+
+      - name: Run linter (if available)
+        working-directory: ./outreach_react
+        run: npm run build --if-present
+        continue-on-error: true
+
+      - name: Build React app
+        working-directory: ./outreach_react
+        env:
+          REACT_APP_API_URL: ${{ secrets.REACT_APP_API_URL || 'http://127.0.0.1:8000/api' }}
+        run: npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-files
+          path: outreach_react/build
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-files
+          path: outreach_react/build
+
+      - name: Deploy to Netlify
+        uses: netlify/actions/cli@master
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        with:
+          args: deploy --dir=outreach_react/build --prod
+          secrets: ${{ toJSON(secrets) }}
