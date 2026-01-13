@@ -35,7 +35,7 @@ Your repository now contains:
 
 ## 🔐 Token Information
 
-**Token**: Stored securely (NOT in this file for security)
+**Token**: [Removed for security - stored locally only]
 
 **Stored in**:
 - Local file: `TOKEN_CONFIG.md` (NOT in Git)
@@ -102,4 +102,4 @@ Your React frontend is now:
 ---
 
 **Repository**: https://github.com/muhammadwahaib/outreach
-**Token**: Saved securely in local files (not in Git)
+**Token**: Saved locally in `TOKEN_CONFIG.md` (not in Git)
