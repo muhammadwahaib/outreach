@@ -1,0 +1,51 @@
+.stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.stat-summary-item {
+  padding: var(--spacing-lg);
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  border-left: 4px solid var(--border-color);
+  text-align: center;
+}
+
+.stat-success {
+  border-left-color: var(--success);
+  background: rgba(5, 150, 105, 0.05);
+}
+
+.stat-warning {
+  border-left-color: var(--warning);
+  background: rgba(251, 191, 36, 0.05);
+}
+
+.stat-danger {
+  border-left-color: var(--error);
+  background: rgba(220, 38, 38, 0.05);
+}
+
+.stat-neutral {
+  border-left-color: var(--text-secondary);
+}
+
+.stat-summary-value {
+  font-size: 2rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.stat-summary-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.stat-summary-description {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}

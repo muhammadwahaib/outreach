@@ -1,0 +1,29 @@
+.campaign-performance-table {
+  overflow-x: auto;
+}
+
+.campaign-performance-table table {
+  margin-bottom: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-active {
+  background: rgba(5, 150, 105, 0.15);
+  color: var(--success);
+}
+
+.status-inactive {
+  background: rgba(107, 114, 128, 0.15);
+  color: var(--text-secondary);
+}
+
+.performance-rate {
+  font-weight: var(--font-weight-semibold);
+}

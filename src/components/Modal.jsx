@@ -9,14 +9,19 @@ import './Modal.css';
  *   <p>Modal content</p>
  * </Modal>
  */
-export default function Modal({ show, onClose, title, children, width = '500px' }) {
+export default function Modal({ show, onClose, title, children, width = '500px', maxWidth }) {
   if (!show) return null;
+
+  const modalStyle = { width };
+  if (maxWidth) {
+    modalStyle.maxWidth = maxWidth;
+  }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
         className="modal-content"
-        style={{ width }}
+        style={modalStyle}
         onClick={(e) => e.stopPropagation()}
       >
         {title && (

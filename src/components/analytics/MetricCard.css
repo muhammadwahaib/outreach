@@ -1,0 +1,86 @@
+.metric-card {
+  padding: 0;
+  height: 100%;
+}
+
+.metric-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+}
+
+.metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--border-radius);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.metric-card-primary .metric-icon {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--primary);
+}
+
+.metric-card-success .metric-icon {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--success);
+}
+
+.metric-card-warning .metric-icon {
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--warning);
+}
+
+.metric-card-danger .metric-icon {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--error);
+}
+
+.metric-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.metric-title {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--spacing-xs);
+}
+
+.metric-value {
+  font-size: 2rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+  line-height: 1;
+}
+
+.metric-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.metric-trend {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  margin-top: var(--spacing-xs);
+}
+
+.trend-up {
+  color: var(--success);
+}
+
+.trend-down {
+  color: var(--error);
+}
+
+.trend-neutral {
+  color: var(--text-secondary);
+}

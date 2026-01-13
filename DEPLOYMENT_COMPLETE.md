@@ -35,13 +35,15 @@ Your repository now contains:
 
 ## 🔐 Token Information
 
-**Token**: [Removed for security - stored locally only]
+**Token**: Stored securely (see `TOKEN_CONFIG.md` for local reference)
 
 **Stored in**:
 - Local file: `TOKEN_CONFIG.md` (NOT in Git)
 - Windows Credential Manager (via Git)
 
 **Usage**: Git will use it automatically for push/pull operations.
+
+**Note**: Never commit tokens to Git. Use environment variables or secure storage.
 
 ## 🚀 Next Steps
 

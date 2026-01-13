@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { campaignsAPI, leadsAPI, logsAPI } from '../services/api';
+import { analyticsAPI } from '../services/api';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import LoadingSpinner from '../components/LoadingSpinner';
+import MetricCard from '../components/analytics/MetricCard';
+import CampaignPerformanceTable from '../components/analytics/CampaignPerformanceTable';
+import ChannelComparison from '../components/analytics/ChannelComparison';
+import TimelineChart from '../components/analytics/TimelineChart';
+import InsightsPanel from '../components/analytics/InsightsPanel';
 import {
   CampaignsIcon,
   LeadsIcon,
@@ -11,79 +16,82 @@ import {
   MessageIcon,
   ClockIcon,
   SuccessIcon,
-  ErrorIcon,
 } from '../components/Icons';
+import { useToast } from '../hooks/useToast';
 import './Dashboard.css';
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({
-    campaigns: 0,
-    activeCampaigns: 0,
-    leads: 0,
-    activeLeads: 0,
-    sentToday: 0,
-    repliesToday: 0,
-  });
+  const toast = useToast();
+  const [overview, setOverview] = useState(null);
+  const [campaigns, setCampaigns] = useState([]);
+  const [channels, setChannels] = useState([]);
+  const [timeline, setTimeline] = useState([]);
+  const [insights, setInsights] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [recentActivity, setRecentActivity] = useState([]);
+  const [dateRange, setDateRange] = useState('30'); // days
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   useEffect(() => {
-    loadDashboardData();
-  }, []);
+    loadAnalytics();
+    // Auto-refresh every 60 seconds
+    const interval = setInterval(() => {
+      loadAnalytics(false); // Silent refresh
+    }, 60000);
+    
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dateRange]);
 
-  const loadDashboardData = async () => {
+  const loadAnalytics = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
+    
     try {
-      setLoading(true);
+      // Calculate date range
+      const endDate = new Date();
+      const startDate = new Date();
       
-      // Load campaigns
-      const campaignsRes = await campaignsAPI.getAll();
-      const campaigns = Array.isArray(campaignsRes.data) 
-        ? campaignsRes.data 
-        : (campaignsRes.data?.results || []);
+      if (dateRange === 'all') {
+        // All time - no start date
+        var params = {};
+      } else {
+        startDate.setDate(startDate.getDate() - parseInt(dateRange));
+        params = {
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString()
+        };
+      }
       
-      // Load leads
-      const leadsRes = await leadsAPI.getAll();
-      const leads = Array.isArray(leadsRes.data) 
-        ? leadsRes.data 
-        : (leadsRes.data?.results || []);
-      
-      // Load recent logs
-      const logsRes = await logsAPI.getAll({});
-      const logs = Array.isArray(logsRes.data) 
-        ? logsRes.data 
-        : (logsRes.data?.results || []);
-      
-      const today = new Date().toDateString();
-      const sentToday = logs.filter(log => 
-        log.sent_at && new Date(log.sent_at).toDateString() === today
-      ).length;
-      
-      const repliesToday = logs.filter(log => 
-        log.reply_received && log.sent_at && new Date(log.sent_at).toDateString() === today
-      ).length;
+      // Load all analytics data in parallel
+      const [overviewRes, campaignsRes, channelsRes, timelineRes, insightsRes] = await Promise.all([
+        analyticsAPI.getOverview(params),
+        analyticsAPI.getCampaigns(params),
+        analyticsAPI.getChannels(params),
+        analyticsAPI.getTimeline(params),
+        analyticsAPI.getInsights(params)
+      ]);
 
-      setStats({
-        campaigns: campaigns.length,
-        activeCampaigns: campaigns.filter(c => c.active).length,
-        leads: leads.length,
-        activeLeads: leads.filter(l => 
-          l.status !== 'DEAD' && l.status !== 'NOT_INTERESTED'
-        ).length,
-        sentToday,
-        repliesToday,
-      });
-
-      setRecentActivity(logs.slice(0, 10));
+      setOverview(overviewRes.data);
+      setCampaigns(campaignsRes.data?.campaigns || []);
+      setChannels(channelsRes.data?.channels || []);
+      setTimeline(timelineRes.data?.timeline || []);
+      setInsights(insightsRes.data?.insights || []);
+      setLastUpdated(new Date());
     } catch (error) {
-      console.error('Failed to load dashboard:', error);
+      console.error('Failed to load analytics:', error);
+      if (showLoading) {
+        toast.error('Failed to load analytics. Check console for details.');
+      }
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   };
 
   if (loading) {
     return (
       <div className="content-wrapper">
+        <div className="page-header">
+          <h1 className="page-title">Analytics Dashboard</h1>
+        </div>
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -93,120 +101,172 @@ export default function Dashboard() {
     <div className="content-wrapper">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Dashboard</h1>
-          <p className="page-subtitle">Overview of your outreach campaigns</p>
+          <h1 className="page-title">Analytics Dashboard</h1>
+          <p className="page-subtitle">Performance metrics, insights, and ROI</p>
+        </div>
+        <div className="page-actions" style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+          {lastUpdated && (
+            <span style={{ 
+              fontSize: 'var(--font-size-xs)', 
+              color: 'var(--text-secondary)',
+              marginRight: 'var(--spacing-sm)'
+            }}>
+              Updated: {lastUpdated.toLocaleTimeString()}
+            </span>
+          )}
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            style={{
+              padding: 'var(--spacing-sm) var(--spacing-md)',
+              fontSize: 'var(--font-size-sm)',
+              fontFamily: 'var(--font-family)',
+              color: 'var(--text-primary)',
+              background: 'var(--bg-primary)',
+              border: '1px solid var(--border-color)',
+              borderRadius: 'var(--border-radius)',
+              cursor: 'pointer'
+            }}
+          >
+            <option value="7">Last 7 Days</option>
+            <option value="30">Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+            <option value="all">All Time</option>
+          </select>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => loadAnalytics()}
+            title="Refresh analytics"
+          >
+            ↻ Refresh
+          </Button>
         </div>
       </div>
 
-      <div className="dashboard-grid">
-        <Card className="stat-card stat-primary">
-          <div className="stat-content">
-            <div className="stat-icon">
-              <CampaignsIcon size={48} />
-            </div>
-            <div className="stat-info">
-              <div className="stat-value">{stats.campaigns}</div>
-              <div className="stat-label">Total Campaigns</div>
-              <div className="stat-sublabel">{stats.activeCampaigns} active</div>
-            </div>
-          </div>
-        </Card>
+      {/* Overview Metrics */}
+      {overview && (
+        <div className="dashboard-grid">
+          <MetricCard
+            title="Messages Sent"
+            value={overview.messages_sent}
+            subtitle={`${overview.reply_rate}% reply rate`}
+            icon={<SendIcon size={36} />}
+            colorClass="primary"
+          />
+          <MetricCard
+            title="Total Replies"
+            value={overview.total_replies}
+            subtitle={`${overview.contacted_leads} leads contacted`}
+            icon={<MessageIcon size={36} />}
+            colorClass="success"
+          />
+          <MetricCard
+            title="Engagement Rate"
+            value={`${overview.engagement_rate}%`}
+            subtitle={`${overview.messages_engaged} engaged`}
+            icon={<SuccessIcon size={36} />}
+            colorClass="success"
+          />
+          <MetricCard
+            title="Avg Time to Reply"
+            value={overview.avg_time_to_reply_formatted || 'N/A'}
+            subtitle="Response time"
+            icon={<ClockIcon size={36} />}
+            colorClass="warning"
+          />
+        </div>
+      )}
 
-        <Card className="stat-card stat-success">
-          <div className="stat-content">
-            <div className="stat-icon">
-              <LeadsIcon size={48} />
-            </div>
-            <div className="stat-info">
-              <div className="stat-value">{stats.leads}</div>
-              <div className="stat-label">Total Leads</div>
-              <div className="stat-sublabel">{stats.activeLeads} active</div>
-            </div>
-          </div>
-        </Card>
+      {/* Additional Stats Row */}
+      {overview && (
+        <div className="dashboard-grid" style={{ marginTop: 'var(--spacing-lg)' }}>
+          <MetricCard
+            title="Total Leads"
+            value={overview.total_leads}
+            subtitle={`${overview.contacted_leads} contacted`}
+            icon={<LeadsIcon size={36} />}
+            colorClass="primary"
+          />
+          <MetricCard
+            title="Replied Leads"
+            value={overview.replied_leads}
+            subtitle={`${((overview.replied_leads / overview.contacted_leads) * 100).toFixed(1)}% of contacted`}
+            icon={<MessageIcon size={36} />}
+            colorClass="success"
+          />
+          <MetricCard
+            title="Booked Leads"
+            value={overview.booked_leads}
+            subtitle={`${overview.conversion_rate}% conversion`}
+            icon={<SuccessIcon size={36} />}
+            colorClass="success"
+          />
+          <MetricCard
+            title="Message Visibility"
+            value={`${overview.seen_rate}%`}
+            subtitle={`${overview.messages_seen} seen`}
+            icon={<MessageIcon size={36} />}
+            colorClass="primary"
+          />
+        </div>
+      )}
 
-        <Card className="stat-card stat-info">
-          <div className="stat-content">
-            <div className="stat-icon">
-              <SendIcon size={48} />
-            </div>
-            <div className="stat-info">
-              <div className="stat-value">{stats.sentToday}</div>
-              <div className="stat-label">Sent Today</div>
-              <div className="stat-sublabel">Last 24 hours</div>
-            </div>
-          </div>
-        </Card>
+      {/* Insights Panel */}
+      <div style={{ marginTop: 'var(--spacing-xl)' }}>
+        <InsightsPanel insights={insights} loading={false} />
+      </div>
 
-        <Card className="stat-card stat-warning">
-          <div className="stat-content">
-            <div className="stat-icon">
-              <MessageIcon size={48} />
-            </div>
-            <div className="stat-info">
-              <div className="stat-value">{stats.repliesToday}</div>
-              <div className="stat-label">Replies Today</div>
-              <div className="stat-sublabel">Last 24 hours</div>
-            </div>
+      {/* Campaign Performance */}
+      <div style={{ marginTop: 'var(--spacing-xl)' }}>
+        <CampaignPerformanceTable campaigns={campaigns} loading={false} />
+      </div>
+
+      {/* Two Column Layout */}
+      <div style={{ 
+        marginTop: 'var(--spacing-xl)',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
+        gap: 'var(--spacing-lg)'
+      }}>
+        {/* Channel Comparison */}
+        <ChannelComparison channels={channels} loading={false} />
+
+        {/* Quick Actions */}
+        <Card>
+          <h2 className="card-title">Quick Actions</h2>
+          <div className="quick-actions" style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            gap: 'var(--spacing-sm)' 
+          }}>
+            <Link to="/campaigns" style={{ textDecoration: 'none' }}>
+              <Button variant="primary" style={{ width: '100%' }}>
+                <CampaignsIcon size={20} /> Manage Campaigns
+              </Button>
+            </Link>
+            <Link to="/leads" style={{ textDecoration: 'none' }}>
+              <Button variant="secondary" style={{ width: '100%' }}>
+                <LeadsIcon size={20} /> View Leads
+              </Button>
+            </Link>
+            <Link to="/templates" style={{ textDecoration: 'none' }}>
+              <Button variant="secondary" style={{ width: '100%' }}>
+                Edit Templates
+              </Button>
+            </Link>
+            <Link to="/logs" style={{ textDecoration: 'none' }}>
+              <Button variant="ghost" style={{ width: '100%' }}>
+                View Logs
+              </Button>
+            </Link>
           </div>
         </Card>
       </div>
 
-      <div className="dashboard-content">
-        <Card title="Quick Actions" className="quick-actions-card">
-          <div className="quick-actions">
-            <Link to="/campaigns">
-              <Button variant="primary">Manage Campaigns</Button>
-            </Link>
-            <Link to="/leads">
-              <Button variant="secondary">View Leads</Button>
-            </Link>
-            <Link to="/templates">
-              <Button variant="secondary">Edit Templates</Button>
-            </Link>
-            <Link to="/logs">
-              <Button variant="ghost">View Logs</Button>
-            </Link>
-          </div>
-        </Card>
-
-        <Card title="Recent Activity" className="activity-card">
-          {recentActivity.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">
-                <MessageIcon size={48} style={{ opacity: 0.5 }} />
-              </div>
-              <div className="empty-state-title">No recent activity</div>
-              <div className="empty-state-description">
-                Outreach logs will appear here once campaigns start running
-              </div>
-            </div>
-          ) : (
-            <div className="activity-list">
-              {recentActivity.map((log) => {
-                const StatusIcon = log.status === 'SENT' ? SuccessIcon : log.status === 'FAILED' ? ErrorIcon : ClockIcon;
-                return (
-                <div key={log.id} className="activity-item">
-                  <div className="activity-icon">
-                    <StatusIcon size={24} />
-                  </div>
-                  <div className="activity-content">
-                    <div className="activity-title">
-                      {log.lead_email} - {log.campaign_name}
-                    </div>
-                    <div className="activity-meta">
-                      {log.channel} • {log.sent_at ? new Date(log.sent_at).toLocaleString() : 'Pending'}
-                    </div>
-                  </div>
-                  <div className={`activity-status status-${log.status?.toLowerCase()}`}>
-                    {log.status}
-                  </div>
-                </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
+      {/* Timeline Chart */}
+      <div style={{ marginTop: 'var(--spacing-xl)' }}>
+        <TimelineChart timeline={timeline} loading={false} />
       </div>
     </div>
   );

@@ -27,6 +27,27 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Handle 401 errors - redirect to login
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Token expired or invalid - clear storage and redirect to login
+      const currentPath = window.location.pathname;
+      
+      // Don't log 401 errors if already on login page (prevents console spam)
+      if (currentPath !== '/login') {
+        console.log('Authentication required. Redirecting to login...');
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        localStorage.removeItem('username');
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 // Campaigns API
 export const campaignsAPI = {
   getAll: () => api.get('/campaigns/'),
@@ -35,6 +56,11 @@ export const campaignsAPI = {
   update: (id, data) => api.put(`/campaigns/${id}/`, data),
   delete: (id) => api.delete(`/campaigns/${id}/`),
   toggleActive: (id) => api.post(`/campaigns/${id}/toggle_active/`),
+  // Lead management
+  getLeads: (id) => api.get(`/campaigns/${id}/leads/`),
+  assignLeads: (id, data) => api.post(`/campaigns/${id}/assign_leads/`, data),
+  removeLeads: (id, data) => api.post(`/campaigns/${id}/remove_leads/`, data),
+  getLeadAssignments: () => api.get('/campaigns/lead_assignments/'),
 };
 
 // Campaign Steps API
@@ -75,6 +101,17 @@ export const logsAPI = {
 export const schedulerAPI = {
   getAll: () => api.get('/scheduler-runs/'),
   get: (id) => api.get(`/scheduler-runs/${id}/`),
+};
+
+// Analytics API (Read-Only)
+export const analyticsAPI = {
+  getOverview: (params) => api.get('/analytics/overview/', { params }),
+  getCampaigns: (params) => api.get('/analytics/campaigns/', { params }),
+  getChannels: (params) => api.get('/analytics/channels/', { params }),
+  getTimeline: (params) => api.get('/analytics/timeline/', { params }),
+  getInsights: (params) => api.get('/analytics/insights/', { params }),
+  getCampaignROI: (campaignId) => api.get(`/analytics/${campaignId}/campaign_roi/`),
+  getLeadJourney: (leadId) => api.get(`/analytics/lead_journey/${leadId}/`),
 };
 
 // Auth API (for JWT) - uses root URL, not /api/

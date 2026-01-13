@@ -10,13 +10,6 @@ import { useToast } from '../hooks/useToast';
 import { TemplatesIcon } from '../components/Icons';
 import './Templates.css';
 
-const CHANNELS = [
-  { value: 'EMAIL', label: 'Email' },
-  { value: 'SMS', label: 'SMS' },
-  { value: 'FACEBOOK', label: 'Facebook' },
-  { value: 'INSTAGRAM', label: 'Instagram' },
-];
-
 export default function Templates() {
   const toast = useToast();
   const [templates, setTemplates] = useState([]);
@@ -27,7 +20,6 @@ export default function Templates() {
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
   const [formData, setFormData] = useState({
-    channel: 'EMAIL',
     subject: '',
     body: ''
   });
@@ -42,8 +34,7 @@ export default function Templates() {
     if (searchQuery) {
       const filtered = templates.filter(template =>
         template.subject?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        template.body?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        template.channel?.toLowerCase().includes(searchQuery.toLowerCase())
+        template.body?.toLowerCase().includes(searchQuery.toLowerCase())
       );
       setFilteredTemplates(filtered);
     } else {
@@ -73,7 +64,6 @@ export default function Templates() {
 
   const validateForm = () => {
     const errors = {};
-    if (!formData.channel) errors.channel = 'Channel is required';
     if (!formData.body.trim()) errors.body = 'Body is required';
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -99,7 +89,7 @@ export default function Templates() {
       
       setShowModal(false);
       setEditingTemplate(null);
-      setFormData({ channel: 'EMAIL', subject: '', body: '' });
+      setFormData({ subject: '', body: '' });
       setFormErrors({});
       loadTemplates();
     } catch (error) {
@@ -113,7 +103,6 @@ export default function Templates() {
   const handleEdit = (template) => {
     setEditingTemplate(template);
     setFormData({
-      channel: template.channel,
       subject: template.subject || '',
       body: template.body || ''
     });
@@ -141,7 +130,7 @@ export default function Templates() {
 
   const handleNew = () => {
     setEditingTemplate(null);
-    setFormData({ channel: 'EMAIL', subject: '', body: '' });
+    setFormData({ subject: '', body: '' });
     setFormErrors({});
     setShowModal(true);
   };
@@ -149,7 +138,7 @@ export default function Templates() {
   const handleClose = () => {
     setShowModal(false);
     setEditingTemplate(null);
-    setFormData({ channel: 'EMAIL', subject: '', body: '' });
+    setFormData({ subject: '', body: '' });
     setFormErrors({});
   };
 
@@ -213,7 +202,6 @@ export default function Templates() {
             <table>
               <thead>
                 <tr>
-                  <th>Channel</th>
                   <th>Subject</th>
                   <th>Body Preview</th>
                   <th>Actions</th>
@@ -222,9 +210,6 @@ export default function Templates() {
               <tbody>
                 {filteredTemplates.map(template => (
                   <tr key={template.id}>
-                    <td>
-                      <span className="badge badge-channel">{template.channel}</span>
-                    </td>
                     <td>
                       <div className="template-subject">
                         {template.subject || <span className="text-secondary">No subject</span>}
@@ -266,16 +251,6 @@ export default function Templates() {
 
       <Modal show={showModal} onClose={handleClose} title={editingTemplate ? 'Edit Template' : 'New Template'} width="600px">
         <form onSubmit={handleSubmit}>
-          <Input
-            label="Channel"
-            type="select"
-            value={formData.channel}
-            onChange={(e) => setFormData({ ...formData, channel: e.target.value })}
-            required
-            options={CHANNELS}
-            error={formErrors.channel}
-          />
-
           <Input
             label="Subject"
             type="text"

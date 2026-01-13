@@ -35,7 +35,7 @@ export default function CampaignSteps() {
   const [actionLoading, setActionLoading] = useState(null);
   const [formData, setFormData] = useState({
     step_order: 1,
-    channel: 'EMAIL',
+    channels: ['EMAIL'], // Multiple channels support
     delay_days: 0,
     condition: 'ANY',
     send_time: '09:00'
@@ -78,7 +78,9 @@ export default function CampaignSteps() {
 
   const validateForm = () => {
     const errors = {};
-    if (!formData.channel) errors.channel = 'Channel is required';
+    if (!formData.channels || formData.channels.length === 0) {
+      errors.channels = 'At least one channel is required';
+    }
     if (!formData.condition) errors.condition = 'Condition is required';
     if (formData.step_order < 1) errors.step_order = 'Step order must be at least 1';
     if (formData.delay_days < 0) errors.delay_days = 'Delay cannot be negative';
@@ -101,7 +103,8 @@ export default function CampaignSteps() {
         ...formData,
         campaign: campaignId,
         step_order: parseInt(formData.step_order),
-        delay_days: parseInt(formData.delay_days)
+        delay_days: parseInt(formData.delay_days),
+        channels: formData.channels // Send channels array
       };
 
       if (editingStep) {
@@ -116,7 +119,7 @@ export default function CampaignSteps() {
       setEditingStep(null);
       setFormData({
         step_order: steps.length + 1,
-        channel: 'EMAIL',
+        channels: ['EMAIL'],
         delay_days: 0,
         condition: 'ANY',
         send_time: '09:00'
@@ -133,9 +136,14 @@ export default function CampaignSteps() {
 
   const handleEdit = (step) => {
     setEditingStep(step);
+    // Handle both new channels array and legacy channel field
+    const channels = step.channels && step.channels.length > 0 
+      ? step.channels 
+      : (step.channel ? [step.channel] : ['EMAIL']);
+    
     setFormData({
       step_order: step.step_order,
-      channel: step.channel,
+      channels: channels,
       delay_days: step.delay_days,
       condition: step.condition,
       send_time: step.send_time || '09:00'
@@ -277,9 +285,6 @@ export default function CampaignSteps() {
                       <span className="badge">{step.step_order}</span>
                     </td>
                     <td>
-<<<<<<< HEAD
-                      <span className="badge badge-channel">{step.channel}</span>
-=======
                       {(() => {
                         // Display channels - support both new and legacy format
                         const channels = step.channels && step.channels.length > 0 
@@ -291,7 +296,6 @@ export default function CampaignSteps() {
                           </span>
                         ));
                       })()}
->>>>>>> 09295f9 (Update API configuration for production Django backend and fix duplicate key warnings)
                     </td>
                     <td>
                       <span className="text-secondary">{step.condition}</span>
@@ -342,15 +346,54 @@ export default function CampaignSteps() {
             helperText="Order in which this step executes"
           />
 
-          <Input
-            label="Channel"
-            type="select"
-            value={formData.channel}
-            onChange={(e) => setFormData({ ...formData, channel: e.target.value })}
-            required
-            options={CHANNELS}
-            error={formErrors.channel}
-          />
+          <div style={{ marginBottom: 'var(--spacing-lg)' }}>
+            <label style={{ display: 'block', marginBottom: 'var(--spacing-sm)', fontWeight: 500 }}>
+              Channels <span style={{ color: 'var(--color-danger)' }}>*</span>
+            </label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-md)' }}>
+              {CHANNELS.map(channel => (
+                <label
+                  key={channel.value}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    padding: 'var(--spacing-sm) var(--spacing-md)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: formData.channels.includes(channel.value)
+                      ? 'var(--color-primary-light)'
+                      : 'transparent',
+                    borderColor: formData.channels.includes(channel.value)
+                      ? 'var(--color-primary)'
+                      : 'var(--color-border)',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={formData.channels.includes(channel.value)}
+                    onChange={(e) => {
+                      const newChannels = e.target.checked
+                        ? [...formData.channels, channel.value]
+                        : formData.channels.filter(ch => ch !== channel.value);
+                      setFormData({ ...formData, channels: newChannels });
+                    }}
+                    style={{ marginRight: 'var(--spacing-sm)' }}
+                  />
+                  <span>{channel.label}</span>
+                </label>
+              ))}
+            </div>
+            {formErrors.channels && (
+              <div style={{ color: 'var(--color-danger)', fontSize: '0.875rem', marginTop: 'var(--spacing-xs)' }}>
+                {formErrors.channels}
+              </div>
+            )}
+            <div style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', marginTop: 'var(--spacing-xs)' }}>
+              Select one or more channels for this step
+            </div>
+          </div>
 
           <Input
             label="Condition"
