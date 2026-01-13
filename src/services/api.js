@@ -2,12 +2,13 @@
  * API Service - Connects React to Django REST API
  * 
  * Base URL: Uses REACT_APP_API_URL environment variable
- * Default: http://127.0.0.1:8000/api/ (for local development)
+ * Default: https://wdhd12345.pythonanywhere.com/api (production)
+ * For local development, set REACT_APP_API_URL=http://127.0.0.1:8000/api in .env file
  * Auth: JWT (Bearer token)
  */
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://wdhd12345.pythonanywhere.com/api';
 
 // Create axios instance
 const api = axios.create({
@@ -79,7 +80,7 @@ export const schedulerAPI = {
 // Auth API (for JWT) - uses root URL, not /api/
 // Extract base URL without /api suffix for auth endpoints
 const getAuthBaseURL = () => {
-  const apiUrl = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api';
+  const apiUrl = process.env.REACT_APP_API_URL || 'https://wdhd12345.pythonanywhere.com/api';
   // Remove /api suffix if present
   return apiUrl.replace(/\/api\/?$/, '');
 };

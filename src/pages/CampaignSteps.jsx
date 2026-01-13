@@ -277,7 +277,21 @@ export default function CampaignSteps() {
                       <span className="badge">{step.step_order}</span>
                     </td>
                     <td>
+<<<<<<< HEAD
                       <span className="badge badge-channel">{step.channel}</span>
+=======
+                      {(() => {
+                        // Display channels - support both new and legacy format
+                        const channels = step.channels && step.channels.length > 0 
+                          ? step.channels 
+                          : (step.channel ? [step.channel] : []);
+                        return channels.map((ch, idx) => (
+                          <span key={`${step.id}-${ch}-${idx}`} className="badge badge-channel" style={{ marginRight: '4px' }}>
+                            {ch}
+                          </span>
+                        ));
+                      })()}
+>>>>>>> 09295f9 (Update API configuration for production Django backend and fix duplicate key warnings)
                     </td>
                     <td>
                       <span className="text-secondary">{step.condition}</span>

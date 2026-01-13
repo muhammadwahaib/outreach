@@ -64,7 +64,7 @@ export const authService = {
         }
       } else if (error.request) {
         // Request made but no response
-        errorMessage = 'Cannot connect to server. Is Django running on http://127.0.0.1:8000?';
+        errorMessage = 'Cannot connect to server. Please check your internet connection and try again.';
       } else {
         // Something else happened
         errorMessage = error.message || 'An unexpected error occurred';
